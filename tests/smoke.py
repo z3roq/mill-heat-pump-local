@@ -70,6 +70,21 @@ async def run(path):
             blocking=True,
         )
         assert data["SetTem"] == 23
+        assert "SetTem" in entry.runtime_data.changed
+        await hass.services.async_call(
+            "climate",
+            "set_swing_horizontal_mode",
+            {"entity_id": climate.entity_id, "swing_horizontal_mode": "right"},
+            blocking=True,
+        )
+        assert data["SwingLfRig"] == 6
+        await hass.services.async_call(
+            "climate",
+            "set_preset_mode",
+            {"entity_id": climate.entity_id, "preset_mode": "sleep"},
+            blocking=True,
+        )
+        assert data["SwhSlp"] == 1 and data["SlpMod"] == 1
         assert len(hass.states.async_all("switch")) == 5
         assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_stop()

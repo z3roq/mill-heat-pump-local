@@ -40,7 +40,8 @@ LIMITS.update(
     TemRec=range(1),
     SwingLfRig=range(7),
     SwUpDn=range(12),
-    SlpMod=range(4),
+    SlpMod=range(2),
+    SwhSlp=range(4),
     Quiet=(0, 2),
     AssHt=range(3),
     Dmod=(0, 1, 2, 15),
@@ -116,7 +117,12 @@ class Pump:
         self.key = (await self.request({"t": "bind", "uid": 0}))["key"].encode()
 
     async def read(self, cols):
-        return parse(await self.request({"t": "status", "cols": cols}), cols)
+        for attempt in range(2):
+            try:
+                return parse(await self.request({"t": "status", "cols": cols}), cols)
+            except TimeoutError:
+                if attempt:
+                    raise
 
     async def poll(self, full):
         async with self.lock:

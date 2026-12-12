@@ -56,6 +56,11 @@ class Coordinator(DataUpdateCoordinator):
             ) from exc
         finally:
             self.last_full = None
+            self.changed.update(
+                k
+                for k, v in self.pump.snapshot.items()
+                if k in self.data and self.data[k] != v
+            )
             self.async_set_updated_data(self.pump.snapshot)
             await self.async_request_refresh()
 

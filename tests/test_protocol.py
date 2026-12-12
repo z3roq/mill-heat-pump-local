@@ -40,3 +40,11 @@ class TestProtocol(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(p.snapshot["Pow"], 1)
         with self.assertRaises(ValueError):
             await p.write({"Pow": 0})
+
+    async def test_timeout_retry(self):
+        p = Pump("localhost")
+        p.request = AsyncMock(
+            side_effect=[TimeoutError(), {"r": 200, "cols": ["Pow"], "dat": [1]}]
+        )
+        self.assertEqual(await p.read(["Pow"]), {"Pow": 1})
+        self.assertEqual(p.request.await_count, 2)
