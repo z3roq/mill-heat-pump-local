@@ -1,0 +1,20 @@
+{
+  "domain": "mill_heat_pump",
+  "name": "Mill Heat Pump Local",
+  "categories": [
+    "climate.heat_pumps_air_conditioning"
+  ],
+  "connectivity": [
+    "network"
+  ],
+  "codeowners": [
+    "@z3roq"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/z3roq/mill-heat-pump-local",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/z3roq/mill-heat-pump-local/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
