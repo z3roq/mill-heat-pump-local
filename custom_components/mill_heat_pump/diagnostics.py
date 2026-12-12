@@ -6,4 +6,6 @@ async def async_get_config_entry_diagnostics(hass, entry):
         },
         "changed": sorted(c.changed),
         "controls": c.controls,
+        "auto_enable": c.auto_enable,
+        "discovered": sorted(c.discovered),
     }

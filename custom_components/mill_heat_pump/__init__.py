@@ -5,6 +5,7 @@ from datetime import timedelta
 from time import monotonic
 
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
     DataUpdateCoordinator,
@@ -29,6 +30,9 @@ class Coordinator(DataUpdateCoordinator):
         self.pump = Pump(entry.data["host"], entry.unique_id)
         self.last_full = None
         self.changed = set()
+        self.discovered = set()
+        self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
+        self.auto_enable = entry.options.get("auto_enable", True)
         self.controls = entry.options.get("controls", entry.data["controls"])
 
     async def _async_update_data(self):
@@ -85,6 +89,7 @@ class MillEntity(CoordinatorEntity):
 
 async def async_setup_entry(hass, entry):
     c = entry.runtime_data = Coordinator(hass, entry)
+    c.discovered.update(await c.store.async_load() or [])
     await c.async_config_entry_first_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
@@ -97,3 +102,7 @@ async def _reload(hass, entry):
 
 async def async_unload_entry(hass, entry):
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass, entry):
+    await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}").async_remove()

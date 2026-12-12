@@ -20,7 +20,8 @@
     "step": {
       "init": {
         "data": {
-          "controls": "Salli pumpun ohjaus"
+          "controls": "Salli pumpun ohjaus",
+          "auto_enable": "Ota muuttuvat raakadata-anturit automaattisesti käyttöön"
         }
       }
     }

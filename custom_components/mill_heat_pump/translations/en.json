@@ -20,7 +20,8 @@
     "step": {
       "init": {
         "data": {
-          "controls": "Enable pump controls"
+          "controls": "Enable pump controls",
+          "auto_enable": "Automatically enable raw sensors when values change"
         }
       }
     }
