@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mill Heat Pump Local",
+        "data": {
+          "host": "Heat pump IPv4 address",
+          "controls": "Enable pump controls"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Check the address and local network."
+    },
+    "abort": {
+      "already_configured": "Device already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "controls": "Enable pump controls"
+        }
+      }
+    }
+  }
+}

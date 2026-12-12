@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mill Heat Pump Local",
+        "data": {
+          "host": "Pumpun IPv4-osoite",
+          "controls": "Salli pumpun ohjaus"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Tarkista osoite ja lähiverkkoyhteys."
+    },
+    "abort": {
+      "already_configured": "Laite on jo määritetty."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "controls": "Salli pumpun ohjaus"
+        }
+      }
+    }
+  }
+}
