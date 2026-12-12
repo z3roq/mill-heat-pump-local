@@ -4,16 +4,26 @@ from unittest.mock import patch
 
 from custom_components.mill_heat_pump.fields import FIELDS
 from custom_components.mill_heat_pump.protocol import LIMITS, Pump
-from homeassistant import config as ha_config
+from homeassistant import bootstrap, loader
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
-from homeassistant.setup import async_setup_component
 
 
 async def run(path):
     hass = HomeAssistant(path)
-    await ha_config.async_process_ha_core_config(hass, {})
-    await async_setup_component(hass, "homeassistant", {})
+    loader.async_setup(hass)
+    assert await bootstrap.async_from_config_dict(
+        {
+            "homeassistant": {
+                "time_zone": "UTC",
+                "latitude": 0,
+                "longitude": 0,
+                "elevation": 0,
+                "unit_system": "metric",
+            }
+        },
+        hass,
+    )
     await hass.async_start()
     data = dict.fromkeys(FIELDS, 0)
     data.update(
