@@ -7,6 +7,7 @@ from custom_components.mill_heat_pump.protocol import LIMITS, Pump
 from homeassistant import bootstrap, loader
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 
 async def run(path):
@@ -59,8 +60,35 @@ async def run(path):
         assert any(s.state == "-2" for s in hass.states.async_all("sensor")), (
             hass.states.async_all("sensor")
         )
-        hass.config_entries.async_update_entry(entry, options={"controls": True})
+        registry = er.async_get(hass)
+
+        def raw(key):
+            return registry.async_get_entity_id(
+                "sensor", "mill_heat_pump", "112233445566_raw_" + key
+            )
+
+        target = raw("TemSen")
+        other = raw("EnvTem")
+        assert (
+            registry.async_get(target).disabled_by
+            == er.RegistryEntryDisabler.INTEGRATION
+        )
+        registry.async_update_entity(other, disabled_by=er.RegistryEntryDisabler.USER)
+        data.update(TemSen=61, EnvTem=64)
+        await entry.runtime_data.async_refresh()
+        assert registry.async_get(target).disabled_by is None
+        assert registry.async_get(other).disabled_by == er.RegistryEntryDisabler.USER
+        assert registry.async_get(raw("ElcP")).disabled_by is not None
+        await asyncio.sleep(1.5)
+        hass.config_entries.async_update_entry(
+            entry, options={"controls": True, "auto_enable": False}
+        )
         await hass.async_block_till_done()
+        assert "TemSen" in entry.runtime_data.discovered
+        assert hass.states.get(target).state == "61"
+        data["ElcP"] = 5
+        await entry.runtime_data.async_refresh()
+        assert registry.async_get(raw("ElcP")).disabled_by is not None
         climate = hass.states.async_all("climate")[0]
         assert climate.state == "heat"
         await hass.services.async_call(

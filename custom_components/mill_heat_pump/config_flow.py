@@ -66,7 +66,10 @@ class Options(config_entries.OptionsFlow):
                     vol.Required(
                         "controls",
                         default=entry.options.get("controls", entry.data["controls"]),
-                    ): bool
+                    ): bool,
+                    vol.Required(
+                        "auto_enable", default=entry.options.get("auto_enable", True)
+                    ): bool,
                 }
             ),
         )

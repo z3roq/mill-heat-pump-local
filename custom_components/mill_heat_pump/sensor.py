@@ -4,8 +4,10 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import EntityCategory, UnitOfTemperature
+from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 
-from . import MillEntity
+from . import DOMAIN, MillEntity
 
 TEMPS = {
     "TemSen": "Room temperature",
@@ -32,6 +34,33 @@ async def async_setup_entry(hass, entry, async_add_entities):
     )
     entities.append(Changes(c, "changes", "Changed fields since setup"))
     async_add_entities(entities)
+    registry = er.async_get(hass)
+    pending = set(c.discovered)
+
+    @callback
+    def discover():
+        new = c.changed - c.discovered
+        if new:
+            c.discovered.update(new)
+            c.store.async_delay_save(lambda: sorted(c.discovered), 1)
+            pending.update(new)
+        if not c.auto_enable or entry.pref_disable_new_entities:
+            return
+        for key in tuple(pending):
+            uid = f"{c.pump.mac}_raw_{key}"
+            entity_id = registry.async_get_entity_id("sensor", DOMAIN, uid)
+            if not entity_id:
+                continue
+            item = registry.async_get(entity_id)
+            if (
+                item
+                and item.config_entry_id == entry.entry_id
+                and item.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+            ):
+                registry.async_update_entity(entity_id, disabled_by=None)
+            pending.discard(key)
+
+    entry.async_on_unload(c.async_add_listener(discover))
 
 
 class Reading(MillEntity, SensorEntity):
@@ -67,4 +96,9 @@ class Changes(MillEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self):
-        return {"fields": sorted(self.coordinator.changed)}
+        return {
+            "fields": sorted(self.coordinator.changed),
+            "discovered_fields": sorted(
+                self.coordinator.discovered | self.coordinator.changed
+            ),
+        }
