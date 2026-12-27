@@ -32,6 +32,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         for k in c.data
         if k not in {"bc", "host", "name"}
     )
+    entities.extend(HalfDegree(c, key) for key in ("TemSen", "EnvTem") if key in c.data)
     entities.append(Changes(c, "changes", "Changed fields since setup"))
     async_add_entities(entities)
     registry = er.async_get(hass)
@@ -72,6 +73,25 @@ class Reading(MillEntity, SensorEntity):
     def native_value(self):
         v = self.coordinator.data.get(self.key)
         return v - 40 if isinstance(v, (int, float)) else None
+
+
+class HalfDegree(Reading):
+    """Experimental interpretation of the shared DFPoint fraction."""
+
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, c, field):
+        super().__init__(c, "half_" + field, field + " half degree estimate")
+        self.field = field
+
+    @property
+    def native_value(self):
+        data = self.coordinator.data
+        raw = data.get(self.field)
+        point = data.get("DFPoint")
+        if type(raw) is not int or type(point) is not int or point not in (0, 2):
+            return None
+        return raw - 40 + point / 4
 
 
 class Raw(MillEntity, SensorEntity):
