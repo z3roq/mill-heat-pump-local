@@ -1,4 +1,4 @@
-"""Local Gree V1 client for the Mill MHP7400."""
+"""Local Gree V1/V2 client for the Mill MHP7400."""
 
 import asyncio
 import base64
@@ -6,12 +6,18 @@ import json
 import re
 import socket
 
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.padding import PKCS7
 
 from .fields import FIELDS
 
 GENERIC = b"a3K8Bx%2r8Y7#xDh"
+# Fixed wire parameters required by the Gree V2 firmware.
+V2_GENERIC = b"{yxAHAY_Lm6pbC/<"
+IV = b"\x54\x40\x78\x44\x49\x67\x5a\x51\x6c\x5e\x63\x13"
+AAD = b"qualcomm-test"
 FAST = "Pow Mod WdSpd SetTem TemSen EnvTem DFPoint TemsSenOut Defrost FaultDisplay AllErr ElcP CompressorFqy CompressorTem InEvaTem OutEvaTem".split()
 SWITCHES = {
     "Lig": 1,
@@ -65,6 +71,26 @@ def decode(packet, key):
     return json.loads(pad.update(raw) + pad.finalize())
 
 
+def encode_v2(data, key):
+    raw = json.dumps(data, separators=(",", ":")).encode()
+    sealed = AESGCM(key).encrypt(IV, raw, AAD)
+    return {
+        "pack": base64.b64encode(sealed[:-16]).decode(),
+        "tag": base64.b64encode(sealed[-16:]).decode(),
+    }
+
+
+def decode_v2(packet, key):
+    payload = base64.b64decode(packet["pack"], validate=True)
+    tag = base64.b64decode(packet.get("tag", ""), validate=True)
+    if len(tag) != 16:
+        raise ValueError("Invalid Gree V2 tag length")
+    try:
+        return json.loads(AESGCM(key).decrypt(IV, payload + tag, AAD))
+    except InvalidTag as exc:
+        raise ValueError("Invalid Gree V2 response") from exc
+
+
 def parse(data, cols):
     names, values = data["cols"], data["dat"]
     if (
@@ -82,38 +108,46 @@ class Pump:
         self.host, self.mac, self.key = host, mac, None
         self.lock = asyncio.Lock()
         self.snapshot = {}
+        self.v2 = False
 
     async def request(self, body=None):
-        key = self.key or GENERIC
-        packet = (
-            {"t": "scan"}
-            if body is None
-            else {
+        # Discovery still uses V1 even on V2 controllers.
+        v2 = body is not None and self.v2
+        key = self.key or (V2_GENERIC if v2 else GENERIC)
+        packet = {"t": "scan"}
+        if body is not None:
+            data = {**body, "mac": self.mac}
+            if v2 and body["t"] == "bind":
+                data["cid"] = self.mac
+            packet = {
                 "cid": "app",
                 "uid": 0,
                 "i": int(self.key is None),
                 "tcid": self.mac,
                 "t": "pack",
-                "pack": encode({**body, "mac": self.mac}, key),
             }
-        )
+            packet.update(encode_v2(data, key) if v2 else {"pack": encode(data, key)})
         loop = asyncio.get_running_loop()
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
             sock.setblocking(False)
             await loop.sock_connect(sock, (self.host, 7000))
             await loop.sock_sendall(sock, json.dumps(packet).encode())
             raw = await asyncio.wait_for(loop.sock_recv(sock, 8192), 3)
-        data = decode(json.loads(raw), key)
+        data = (decode_v2 if v2 else decode)(json.loads(raw), key)
         if self.mac and data.get("mac", self.mac).lower() != self.mac:
             raise ValueError("Device mismatch")
         return data
 
     async def connect(self):
+        self.key = None
         info = await self.request()
         mac = info["mac"].lower()
         if not re.fullmatch("[0-9a-f]{12}", mac) or self.mac and self.mac != mac:
             raise ValueError("Unexpected device")
         self.mac = mac
+        self.v2 = info.get("ver") == "V3.4.M" or str(info.get("hid", "")).endswith(
+            "U-WB05RT13V1.45.bin"
+        )
         self.key = (await self.request({"t": "bind", "uid": 0}))["key"].encode()
 
     async def read(self, cols):

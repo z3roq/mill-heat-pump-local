@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- Automatically use Gree V2 on V3.4.M / U-WB05RT13 1.45. Existing V1 configurations continue to work. No firmware is installed by this integration.
+
 ## 1.2.0
 
 - Poll TemSen, EnvTem and DFPoint together on the 15-second cycle.
