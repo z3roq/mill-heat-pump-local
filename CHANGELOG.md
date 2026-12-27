@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Add eight read-only module diagnostics, enabled by default when available. Latitude and longitude may be recorded in HA history. Sample raw mode alongside HVAC mode every 15 seconds.
+
 ## 1.3.0
 
 - Automatically use Gree V2 on V3.4.M / U-WB05RT13 1.45. Existing V1 configurations continue to work. No firmware is installed by this integration.

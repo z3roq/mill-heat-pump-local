@@ -18,7 +18,7 @@ GENERIC = b"a3K8Bx%2r8Y7#xDh"
 V2_GENERIC = b"{yxAHAY_Lm6pbC/<"
 IV = b"\x54\x40\x78\x44\x49\x67\x5a\x51\x6c\x5e\x63\x13"
 AAD = b"qualcomm-test"
-FAST = "Pow Mod WdSpd SetTem TemSen EnvTem DFPoint TemsSenOut Defrost FaultDisplay AllErr ElcP CompressorFqy CompressorTem InEvaTem OutEvaTem".split()
+FAST = "Pow Mod WdSpd SetTem TemSen EnvTem DFPoint TemsSenOut Defrost FaultDisplay AllErr ElcP CompressorFqy CompressorTem InEvaTem OutEvaTem mode".split()
 SWITCHES = {
     "Lig": 1,
     "Air": 1,
@@ -176,7 +176,7 @@ class Pump:
                     else {
                         k: v
                         for k, v in self.snapshot.items()
-                        if k not in {"TemSen", "EnvTem", "DFPoint"}
+                        if k not in {"TemSen", "EnvTem", "DFPoint", "mode"}
                     }
                 )
                 self.snapshot = {**previous, **result}

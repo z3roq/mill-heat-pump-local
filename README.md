@@ -16,6 +16,12 @@ Local Home Assistant integration for the Mill Compact Pro WiFi 7400 W (MHP7400) 
 
 Lisää yllä oleva GitHub-osoite HACSissa mukautettuna integraationa. Lataa julkaisu ja käynnistä Home Assistant uudelleen. Valitse **Asetukset → Laitteet ja palvelut → Lisää integraatio → Mill Heat Pump Local**. Syötä pumpun paikallinen IPv4-osoite. Ohjaus otetaan käyttöön integraation asetuksista. Päivitykset tulevat HACSin kautta Home Assistantin päivitysnäkymään.
 
+## Module diagnostics (1.4.0)
+
+Eight read-only sensors are enabled by default when reported. Lowercase `mode` is sampled alongside HVAC `Mod` every 15 seconds. Its meaning is unconfirmed. The full cycle samples `brand`, `country`, `lat`, `lon`, `model`, `rssi` (dBm) and `time` (raw device clock). Zero can be a placeholder.
+
+**Privacy:** Latitude and longitude may reveal location in Home Assistant history, backups and exports. Disable these sensors or exclude them from Recorder if needed.
+
 ## Half-degree estimates (1.2.0)
 
 TemSen and EnvTem each have a separate experimental temperature sensor. Every fast poll requests both values and DFPoint together. The estimates add 0.5 °C when DFPoint is 2 and zero when it is 0. Missing or unexpected fractions give an unknown reading. The association is stronger for EnvTem. Use these for comparison until confirmed on your hardware. The original readings and climate controls are unchanged. [Protocol discussion](https://github.com/cmroche/greeclimate/issues/280).
@@ -23,7 +29,7 @@ TemSen and EnvTem each have a separate experimental temperature sensor. Every fa
 ## What to look for
 
 - Room (TemSen), alternative indoor (EnvTem) and outdoor (TemsSenOut) temperatures use the MHP7400 offset of 40. The two indoor readings can differ in heating mode.
-- Key readings including Defrost and error status refresh about every 15 seconds. The full list of 301 named fields is queried about once a minute. 270 replied on the tested unit. The protocol does not enumerate every possible firmware field.
+- Key readings including Defrost and error status refresh about every 15 seconds. The full list of 309 named fields is queried about once a minute. The protocol does not enumerate every possible firmware field.
 - **Changed fields since setup** lists observed changes in its fields attribute. Reloading resets the session list. The discovered_fields attribute retains discoveries across restarts. Download the integration diagnostics for a current snapshot. Device name, cloud host and bc are excluded. Review diagnostics before sharing.
 - Since 1.1.0, a change between valid polls enables the corresponding integration-disabled raw sensor by default. HA reloads the entry after about 30 seconds. History starts when the sensor becomes active. User-disabled sensors and controls are untouched. Disable this in Configure to stop further activations. Re-enabling includes previous discoveries. To graph a specific field manually, open the device, show disabled entities and enable its **Raw** sensor. Raw zero may be a placeholder. Defrost, DFPoint, CpsTem and energy counters have no confirmed interpretation on this model. Compressor frequency and coil temperatures were absent on the test unit.
 - Controls include power, mode, 16–30 °C target, 8 °C Away heating, fan, both swing axes, boost, eco (cooling), sleep, quiet, panel light, health, fresh air and X-Fan. Some modes restrict available settings.

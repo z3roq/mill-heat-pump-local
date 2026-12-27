@@ -31,6 +31,8 @@ async def run(path):
         TemSen=60, EnvTem=63, TemsSenOut=38, Mod=4, SetTem=22, Pow=1, hid="test"
     )
 
+    data.update(mode=0, rssi=-55, time="2026-01-01 10:00:00")
+
     async def connect(p):
         p.mac = "112233445566"
         p.key = b"test"
@@ -68,6 +70,15 @@ async def run(path):
             return registry.async_get_entity_id(
                 "sensor", "mill_heat_pump", "112233445566_raw_" + key
             )
+
+        for key in "brand country lat lon mode model rssi time".split():
+            assert key not in LIMITS
+            assert hass.states.get(raw(key)).state == str(data[key])
+        assert hass.states.get(raw("rssi")).attributes["unit_of_measurement"] == "dBm"
+        data["mode"] = 1
+        await entry.runtime_data.async_refresh()
+        assert hass.states.get(raw("mode")).state == "1"
+        assert entry.runtime_data.data["Mod"] == 4
 
         def half(key):
             uid = "112233445566_half_" + key
