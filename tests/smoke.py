@@ -36,7 +36,9 @@ async def run(path):
         p.key = b"test"
 
     async def read(p, cols):
-        return {k: data[k] for k in cols}
+        if "TemSen" in cols or "DFPoint" in cols:
+            assert {"TemSen", "EnvTem", "DFPoint"} <= set(cols)
+        return {k: data[k] for k in cols if k in data}
 
     async def write(p, changes):
         assert all(v in LIMITS[k] for k, v in changes.items())
@@ -67,6 +69,24 @@ async def run(path):
                 "sensor", "mill_heat_pump", "112233445566_raw_" + key
             )
 
+        def half(key):
+            uid = "112233445566_half_" + key
+            return hass.states.get(
+                registry.async_get_entity_id("sensor", "mill_heat_pump", uid)
+            ).state
+
+        assert float(half("TemSen")) == 20 and float(half("EnvTem")) == 23
+        data["DFPoint"] = 2
+        await entry.runtime_data.async_refresh()
+        assert float(half("TemSen")) == 20.5 and float(half("EnvTem")) == 23.5
+        assert entry.runtime_data.data["TemSen"] == 60
+        del data["DFPoint"]
+        await entry.runtime_data.async_refresh()
+        assert half("TemSen") == half("EnvTem") == "unknown"
+        data["DFPoint"] = 1
+        await entry.runtime_data.async_refresh()
+        assert half("TemSen") == half("EnvTem") == "unknown"
+        data["DFPoint"] = 0
         target = raw("TemSen")
         other = raw("EnvTem")
         assert (

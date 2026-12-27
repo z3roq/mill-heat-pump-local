@@ -16,6 +16,10 @@ Local Home Assistant integration for the Mill Compact Pro WiFi 7400 W (MHP7400) 
 
 Lisää yllä oleva GitHub-osoite HACSissa mukautettuna integraationa. Lataa julkaisu ja käynnistä Home Assistant uudelleen. Valitse **Asetukset → Laitteet ja palvelut → Lisää integraatio → Mill Heat Pump Local**. Syötä pumpun paikallinen IPv4-osoite. Ohjaus otetaan käyttöön integraation asetuksista. Päivitykset tulevat HACSin kautta Home Assistantin päivitysnäkymään.
 
+## Half-degree estimates (1.2.0)
+
+TemSen and EnvTem each have a separate experimental temperature sensor. Every fast poll requests both values and DFPoint together. The estimates add 0.5 °C when DFPoint is 2 and zero when it is 0. Missing or unexpected fractions give an unknown reading. The association is stronger for EnvTem. Use these for comparison until confirmed on your hardware. The original readings and climate controls are unchanged. [Protocol discussion](https://github.com/cmroche/greeclimate/issues/280).
+
 ## What to look for
 
 - Room (TemSen), alternative indoor (EnvTem) and outdoor (TemsSenOut) temperatures use the MHP7400 offset of 40. The two indoor readings can differ in heating mode.
@@ -31,4 +35,3 @@ Lisää yllä oleva GitHub-osoite HACSissa mukautettuna integraationa. Lataa jul
 The workflow runs protocol tests and boots Home Assistant with a simulated pump. The HACS check skips the external brands registration for this custom repository. Release maintainers update manifest.json and CHANGELOG.md together, merge through a PR, then publish a GitHub release tagged with the same version.
 
 Protocol references include [hass-gree/gree-climate](https://github.com/hass-gree/gree-climate/blob/master/docs/protocol.md) and its [property names](https://github.com/hass-gree/gree-climate/blob/master/custom_components/gree_custom/aiogree/api.py). MIT license.
-

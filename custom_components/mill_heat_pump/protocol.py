@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives.padding import PKCS7
 from .fields import FIELDS
 
 GENERIC = b"a3K8Bx%2r8Y7#xDh"
-FAST = "Pow Mod WdSpd SetTem TemSen EnvTem TemsSenOut Defrost FaultDisplay AllErr ElcP CompressorFqy CompressorTem InEvaTem OutEvaTem".split()
+FAST = "Pow Mod WdSpd SetTem TemSen EnvTem DFPoint TemsSenOut Defrost FaultDisplay AllErr ElcP CompressorFqy CompressorTem InEvaTem OutEvaTem".split()
 SWITCHES = {
     "Lig": 1,
     "Air": 1,
@@ -135,7 +135,17 @@ class Pump:
                     for i in range(0, len(rest), 16):
                         await asyncio.sleep(0.2)
                         result.update(await self.read(["Pow", *rest[i : i + 16]]))
-                self.snapshot = {**({} if full else self.snapshot), **result}
+                # Never mix a cached fraction or temperature with a new sample.
+                previous = (
+                    {}
+                    if full
+                    else {
+                        k: v
+                        for k, v in self.snapshot.items()
+                        if k not in {"TemSen", "EnvTem", "DFPoint"}
+                    }
+                )
+                self.snapshot = {**previous, **result}
                 return self.snapshot
             except Exception:
                 self.key = None
