@@ -1,6 +1,6 @@
 # Mill Heat Pump Local
 
-Local Home Assistant integration for the Mill Compact Pro WiFi 7400 W (MHP7400) with a Gree V1 Wi-Fi controller. Uses unicast UDP 7000 on your LAN. No cloud account. Independent community project.
+Local Home Assistant integration for the Mill Compact Pro WiFi 7400 W (MHP7400) with a Gree V1 or V2 Wi-Fi controller (tested with U-WB05RT13 firmware 1.16 and 1.45). Uses unicast UDP 7000 on your LAN. No cloud account. Independent community project.
 
 [Add to HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=z3roq&repository=mill-heat-pump-local&category=integration) · [Releases](https://github.com/z3roq/mill-heat-pump-local/releases) · [Issues](https://github.com/z3roq/mill-heat-pump-local/issues)
 
