@@ -15,6 +15,14 @@ TEMPS = {
     "TemsSenOut": "Outdoor temperature",
 }
 MAIN = {
+    "brand": "Module brand (raw)",
+    "country": "Module country (raw)",
+    "lat": "Module latitude (raw)",
+    "lon": "Module longitude (raw)",
+    "mode": "Module mode (raw)",
+    "model": "Module model (raw)",
+    "rssi": "Wi-Fi RSSI",
+    "time": "Module time (raw)",
     "Defrost": "Defrost (raw)",
     "AllErr": "Error status",
     "FaultDisplay": "Fault display",
@@ -101,6 +109,10 @@ class Raw(MillEntity, SensorEntity):
         super().__init__(c, "raw_" + key, name)
         self.field = key
         self._attr_entity_registry_enabled_default = key in MAIN
+        if key == "rssi":
+            self._attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
+            self._attr_native_unit_of_measurement = "dBm"
+            self._attr_state_class = SensorStateClass.MEASUREMENT
 
     @property
     def native_value(self):
